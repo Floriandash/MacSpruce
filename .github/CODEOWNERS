@@ -1,0 +1,8 @@
+# Le mainteneur relit tout, et en priorité les zones sensibles.
+*                                   @Floriandash
+/Sources/MacSpruceCore/SafetyPolicy.swift   @Floriandash
+/Sources/MacSpruceCore/TrashService.swift   @Floriandash
+/Sources/HelperKit/                 @Floriandash
+/Sources/MacSpruceHelper/           @Floriandash
+/scripts/                           @Floriandash
+/.github/                           @Floriandash

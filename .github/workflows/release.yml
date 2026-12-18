@@ -1,0 +1,54 @@
+name: Release
+
+# Publie une archive .zip sur GitHub Releases à chaque tag « vX.Y.Z » (git tag v1.0.1 && git push --tags).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tests
+        run: swift test
+
+      # Identité de signature STABLE (certificat auto-signé du projet, voir scripts/setup-signing.sh).
+      # Sans les secrets, la version est signée « ad hoc » : elle fonctionne, mais macOS redemande
+      # les autorisations (accès complet au disque) à chaque mise à jour.
+      - name: Importer le certificat de signature
+        env:
+          P12_BASE64: ${{ secrets.SIGNING_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
+        run: |
+          if [ -z "$P12_BASE64" ]; then echo "Pas de certificat : signature ad hoc."; exit 0; fi
+          KC="$RUNNER_TEMP/signing.keychain-db"; KCPW="$(uuidgen)"
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPW" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          echo "SIGN_IDENTITY=MacSpruce Local Signing" >> "$GITHUB_ENV"
+
+      - name: Construire l'application et l'archive
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then VERSION="0.0.0-dev"; fi
+          VERSION="$VERSION" ./scripts/build-app.sh --zip
+
+      - name: Publier
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/MacSpruce-*.zip build/MacSpruce-*.zip.sha256 \
+            --title "MacSpruce ${GITHUB_REF_NAME#v}" --generate-notes

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+	</array>
+	<key>CFBundleExecutable</key>
+	<string>MacSpruce</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.floriandash.MacSpruce</string>
+	<key>CFBundleName</key>
+	<string>MacSpruce</string>
+	<key>CFBundleDisplayName</key>
+	<string>MacSpruce</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>__VERSION__</string>
+	<key>CFBundleVersion</key>
+	<string>__BUILD__</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.floriandash.MacSpruce</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>macspruce</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>MacSpruce — logiciel libre et gratuit.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>MacSpruce liste vos anciens téléchargements pour vous les suggérer. Rien n'est supprimé sans votre confirmation.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>MacSpruce recherche les fichiers volumineux dans le dossier que vous avez choisi. Rien n'est supprimé sans votre confirmation.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>MacSpruce recherche les fichiers volumineux dans le dossier que vous avez choisi. Rien n'est supprimé sans votre confirmation.</string>
+</dict>
+</plist>
