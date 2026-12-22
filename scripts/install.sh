@@ -2,6 +2,8 @@
 # Installe la dernière version de MacSpruce depuis les releases GitHub (dépôt public requis).
 # Usage : curl -fsSL https://raw.githubusercontent.com/Floriandash/MacSpruce/main/scripts/install.sh | bash
 set -euo pipefail
+# Outils de macOS uniquement : un « xattr » ou autre installé par Python ou Homebrew peut se comporter différemment.
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 REPO="Floriandash/MacSpruce"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
