@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="${VERSION:-1.0.0}"
 BUILD="${BUILD:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app ]]; then export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer; fi
+[[ "$(xcode-select -p 2>/dev/null)" == *CommandLineTools* && -z "${DEVELOPER_DIR:-}" ]] && { echo "Xcode est nécessaire pour compiler MacSpruce (les outils en ligne de commande ne suffisent pas)." >&2; exit 1; }
 
 APP="build/MacSpruce.app"
 rm -rf "$APP" build/iconset build/AppIcon.icns
@@ -52,6 +53,12 @@ done
 mv build/iconset build/AppIcon.iconset
 iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf build/AppIcon.iconset
+
+# Retire les symboles de débogage : ils contiennent les chemins du dossier de compilation (donc le nom d'utilisateur).
+for b in "$APP/Contents/MacOS/MacSpruce" "$APP/Contents/MacOS/MacSpruceHelper" "$APPEX/Contents/MacOS/MacSpruceFinder"; do
+  strip -S -x "$b"
+  if LC_ALL=C grep -aqF "$HOME/" "$b"; then echo "Chemin personnel trouvé dans $b : arrêt." >&2; exit 1; fi
+done
 
 echo "› Signature…"
 # Par défaut : identité stable « MacSpruce Local Signing », créée automatiquement au premier build

@@ -5,6 +5,9 @@ set -euo pipefail
 REPO="Floriandash/MacSpruce"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
+[[ "$(uname -s)" == "Darwin" && "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ]] || { echo "MacSpruce nécessite macOS 14 ou plus récent." >&2; exit 1; }
+[[ -w /Applications ]] || { echo "Ce compte ne peut pas écrire dans /Applications : utilisez un compte administrateur." >&2; exit 1; }
+
 echo "› Recherche de la dernière version…"
 URL="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | grep -o '"browser_download_url": *"[^"]*\.zip"' | head -1 | sed 's/.*"\(https[^"]*\)"/\1/')"
 [[ -n "$URL" ]] || { echo "Aucune release avec une archive .zip n'a été trouvée sur $REPO." >&2; exit 1; }
@@ -23,9 +26,26 @@ fi
 mkdir "$TMP/out"
 ditto -x -k "$TMP/MacSpruce.zip" "$TMP/out"
 [[ -d "$TMP/out/MacSpruce.app" ]] || { echo "L'archive ne contient pas MacSpruce.app." >&2; exit 1; }
-osascript -e 'tell application "MacSpruce" to quit' 2>/dev/null || true
+codesign --verify --deep --strict "$TMP/out/MacSpruce.app" || { echo "Signature de l'application invalide : installation annulée." >&2; exit 1; }
+
+# « Quitter » laisse MacSpruce dans la barre des menus : le fichier « allow-quit » demande un arrêt réel.
+running() { pgrep -f '^/Applications/MacSpruce\.app/Contents/MacOS/MacSpruce$' >/dev/null; }
+if running; then
+  echo "› Fermeture de la version en cours…"
+  ALLOW="$HOME/Library/Application Support/MacSpruce/allow-quit"
+  touch "$ALLOW" 2>/dev/null || true
+  osascript -e 'tell application id "io.github.floriandash.MacSpruce" to quit' >/dev/null 2>&1 || true
+  for _ in 1 2 3 4 5 6 7 8 9 10; do running || break; sleep 0.5; done
+  rm -f "$ALLOW"
+  if running; then echo "MacSpruce est encore ouvert : fermez-le puis relancez cette commande." >&2; exit 1; fi
+fi
+
+# Copie d'abord à côté, puis échange : l'ancienne version n'est retirée que si la copie a réussi.
+NEW="/Applications/.MacSpruce-new.app"
+rm -rf "$NEW"
+ditto "$TMP/out/MacSpruce.app" "$NEW"
 rm -rf /Applications/MacSpruce.app
-ditto "$TMP/out/MacSpruce.app" /Applications/MacSpruce.app
+mv "$NEW" /Applications/MacSpruce.app
 # L'application n'est pas notariée (pas de compte développeur Apple) : on retire la quarantaine du téléchargement.
 xattr -dr com.apple.quarantine /Applications/MacSpruce.app
 echo "✓ MacSpruce est installé dans /Applications."

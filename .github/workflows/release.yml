@@ -1,9 +1,8 @@
 name: Release
 
-# Publie une archive .zip sur GitHub Releases à chaque tag « vX.Y.Z » (git tag v1.0.1 && git push --tags).
+# Lancement manuel uniquement (onglet Actions, en choisissant un tag « vX.Y.Z »). Exige le certificat du projet :
+# une version signée autrement casserait la mise à jour intégrée et les autorisations des utilisateurs.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-14
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,14 +20,12 @@ jobs:
         run: swift test
 
       # Identité de signature STABLE (certificat auto-signé du projet, voir scripts/setup-signing.sh).
-      # Sans les secrets, la version est signée « ad hoc » : elle fonctionne, mais macOS redemande
-      # les autorisations (accès complet au disque) à chaque mise à jour.
       - name: Importer le certificat de signature
         env:
           P12_BASE64: ${{ secrets.SIGNING_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
         run: |
-          if [ -z "$P12_BASE64" ]; then echo "Pas de certificat : signature ad hoc."; exit 0; fi
+          if [ -z "$P12_BASE64" ]; then echo "Secrets de signature absents : publication annulée."; exit 1; fi
           KC="$RUNNER_TEMP/signing.keychain-db"; KCPW="$(uuidgen)"
           security create-keychain -p "$KCPW" "$KC"
           security set-keychain-settings -lut 3600 "$KC"

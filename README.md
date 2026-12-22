@@ -26,7 +26,7 @@
 ## Installer en une commande
 
 ```bash
-brew tap Floriandash/macspruce https://github.com/Floriandash/MacSpruce && brew install --cask macspruce
+brew tap Floriandash/macspruce https://github.com/Floriandash/MacSpruce && brew install --cask floriandash/macspruce/macspruce
 ```
 
 Ou, sans Homebrew :
@@ -39,12 +39,12 @@ Dans les deux cas, **aucune alerte « développeur non identifié »** : MacSpru
 
 > Si vous téléchargez le `.zip` à la main depuis la page [Releases](https://github.com/Floriandash/MacSpruce/releases), macOS affichera cette alerte : *Réglages Système › Confidentialité et sécurité › Ouvrir quand même*, une seule fois. Les deux commandes ci-dessus évitent cette étape.
 
-Mise à jour : `brew upgrade --cask macspruce` (ou relancez le script). Désinstallation : `brew uninstall --cask --zap macspruce`.
+Mise à jour : `brew upgrade --cask floriandash/macspruce/macspruce` (ou relancez le script). Désinstallation : `brew uninstall --cask --zap floriandash/macspruce/macspruce`.
 
 ## Pourquoi MacSpruce ?
 
 - **Gratuit, vraiment** : pas d'abonnement, pas de version « pro », pas de publicité.
-- **Aucune télémétrie** : rien n'est envoyé. Les seuls accès réseau sont ceux que vous déclenchez (mises à jour, signatures antivirus).
+- **Aucune télémétrie** : aucune donnée d'usage n'est envoyée. Les accès réseau servent à télécharger l'antivirus et ses signatures (automatique), et aux actions que vous lancez (mises à jour, test de débit).
 - **Sûr par conception** : une analyse ne modifie jamais rien, chaque élément est revérifié juste avant d'être supprimé, et vos fichiers personnels vont à la Corbeille (restaurables).
 - **Natif et léger** : Swift et SwiftUI, clair et sombre, application de barre des menus.
 
@@ -68,7 +68,7 @@ Mise à jour : `brew upgrade --cask macspruce` (ou relancez le script). Désinst
 
 ## Confiance et sécurité
 
-- **Créé avec Claude Code** (Anthropic), puis relu, testé (plus de 100 tests automatiques) et audité : aucune clé, aucun secret ni donnée personnelle dans le dépôt. Le code est entièrement public : vous pouvez le vérifier vous-même. Il n'a pas fait l'objet d'un audit externe indépendant.
+- **Créé avec Claude Code** (Anthropic), relu et testé avec lui (plus de 100 tests automatiques) : aucune clé, aucun secret ni donnée personnelle dans le dépôt. Le code est entièrement public : vous pouvez le vérifier vous-même. Il n'a pas fait l'objet d'un audit externe indépendant.
 - **Tout passe par un garde-fou** (`SafetyPolicy`) : chemins canoniques, liens symboliques résolus, système, Photos, Mail, trousseaux et Time Machine exclus.
 - **Aucune analyse ne démarre toute seule** : vous lancez chacune d'un clic.
 - **L'assistant d'administration** (facultatif) n'exécute qu'une liste fermée de commandes et refuse tout autre programme que MacSpruce.
