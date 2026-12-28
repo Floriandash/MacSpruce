@@ -1,6 +1,6 @@
 #!/bin/bash
 # Construit, signe (Developer ID), notarise et agrafe MacSpruce, puis crée le DMG et le zip à publier.
-# Usage : ./scripts/release-notarized.sh 1.0.1
+# Usage : ./scripts/release-notarized.sh 1.0.1 [--reprendre]
 # Prérequis (une seule fois) : un certificat « Developer ID Application » et le profil notarytool « MacSpruce ».
 # Ne publie rien sur GitHub.
 set -euo pipefail
@@ -20,10 +20,13 @@ notarize() {
   grep -q "status: Accepted" <<<"$out" || { echo "Apple a refusé $1. Détail : xcrun notarytool log <id> --keychain-profile $PROFILE" >&2; exit 1; }
 }
 
-SIGN_IDENTITY="$IDENTITY" VERSION="$VERSION" ./scripts/build-app.sh --zip
-
-echo "› Notarisation de l'application…"
-notarize "$ZIP"
+# « --reprendre » : Apple a accepté l'application après une attente interrompue. Ne pas reconstruire,
+# sinon la validation reçue ne correspondrait plus.
+if [[ "${2:-}" != "--reprendre" ]]; then
+  SIGN_IDENTITY="$IDENTITY" VERSION="$VERSION" ./scripts/build-app.sh --zip
+  echo "› Notarisation de l'application…"
+  notarize "$ZIP"
+fi
 xcrun stapler staple "$APP"
 # Le zip est refait pour contenir la validation agrafée.
 rm -f "$ZIP"
