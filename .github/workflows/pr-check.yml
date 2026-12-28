@@ -1,0 +1,40 @@
+name: Contrôle des contributions
+
+# « pull_request_target » : la version de main est exécutée, une contribution ne peut donc pas désactiver ce contrôle.
+# IMPORTANT : ne jamais ajouter de « checkout » ni exécuter le code de la contribution ici.
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Secrets et zones sensibles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | .patch // empty' > patches.txt
+          grep '^+' patches.txt > added.txt || true
+
+          {
+            echo "## Zones sensibles modifiées"
+            grep -E '^(\.github/|scripts/|Casks/|Resources/|Package\.swift|Sources/HelperKit/|Sources/MacSpruceHelper/|Sources/MacSpruceCore/(SafetyPolicy|TrashService)\.swift)' files.txt \
+              | sed 's/^/- ⚠️ /' || echo "Aucune."
+            echo "## Code à relire de près (suppression, commandes, réseau)"
+            grep -E 'removeItem|unlink\(|Process\(\)|/bin/(ba|z)?sh|osascript|URLSession|https?://' added.txt | sed 's/^/    /' | head -50 || echo "Rien repéré."
+            echo "Ce repérage est automatique et incomplet : il ne remplace pas la relecture."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60}|sk-ant-[A-Za-z0-9_-]{20}|AKIA[0-9A-Z]{16}' added.txt \
+             || grep -qE '\.(p12|p8|pem|mobileprovision)$' files.txt; then
+            echo "::error::Un secret ou un fichier de clé semble présent dans cette contribution."
+            exit 1
+          fi

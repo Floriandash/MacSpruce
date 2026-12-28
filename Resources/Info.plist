@@ -43,6 +43,8 @@
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>MacSpruce — logiciel libre et gratuit.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>MacSpruce interroge « System Events » pour afficher et modifier les éléments ouverts au démarrage.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>MacSpruce liste vos anciens téléchargements pour vous les suggérer. Rien n'est supprimé sans votre confirmation.</string>
 	<key>NSDocumentsFolderUsageDescription</key>

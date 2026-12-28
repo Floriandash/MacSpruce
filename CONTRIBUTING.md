@@ -11,6 +11,8 @@ Personne d'autre que le mainteneur ne peut modifier le dépôt directement. Vous
 3. Faites vos changements, gardez `swift test` au vert.
 4. **Poussez** sur votre fork et ouvrez une **pull request**. Les tests tournent automatiquement ; la PR n'est fusionnée qu'après relecture du mainteneur.
 
+Un contrôle automatique cherche aussi les secrets et signale les zones sensibles. Il ne garantit pas qu'une contribution est sûre : la décision reste au mainteneur, quelle que soit l'expérience de l'auteur.
+
 ## Règles
 
 - **Sécurité des données d'abord.** Toute suppression passe par `TrashService` et `SafetyPolicy` (Sources/MacSpruceCore). N'ajoutez jamais de suppression directe ailleurs. Le non essentiel (caches, traces) peut être supprimé après confirmation ; les fichiers personnels vont à la Corbeille.

@@ -70,9 +70,17 @@ if [[ -z "${SIGN_IDENTITY:-}" && "${NO_SIGNING_SETUP:-0}" != "1" ]]; then
   if security find-identity -p codesigning 2>/dev/null | grep -q "MacSpruce Local Signing"; then SIGN_IDENTITY="MacSpruce Local Signing"; fi
 fi
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-  codesign --force --sign "$SIGN_IDENTITY" --identifier io.github.floriandash.MacSpruce.helper "$APP/Contents/MacOS/MacSpruceHelper"
-  codesign --force --sign "$SIGN_IDENTITY" --entitlements Resources/Finder.entitlements "$APPEX"
-  codesign --force --sign "$SIGN_IDENTITY" "$APP"
+  # La notarisation d'Apple exige le « hardened runtime » et un horodatage (certificat Developer ID seulement).
+  # L'app pilote « System Events » (éléments d'ouverture) : elle doit alors le déclarer.
+  HARDEN=(); APP_ENT=()
+  if [[ "$SIGN_IDENTITY" == "Developer ID Application"* ]]; then
+    HARDEN=(--options runtime --timestamp)
+    APP_ENT=(--entitlements Resources/App.entitlements)
+  fi
+  # « ${TAB[@]+…} » : le bash de macOS refuse sinon un tableau vide avec « set -u ».
+  codesign --force --sign "$SIGN_IDENTITY" ${HARDEN[@]+"${HARDEN[@]}"} --identifier io.github.floriandash.MacSpruce.helper "$APP/Contents/MacOS/MacSpruceHelper"
+  codesign --force --sign "$SIGN_IDENTITY" ${HARDEN[@]+"${HARDEN[@]}"} --entitlements Resources/Finder.entitlements "$APPEX"
+  codesign --force --sign "$SIGN_IDENTITY" ${HARDEN[@]+"${HARDEN[@]}"} ${APP_ENT[@]+"${APP_ENT[@]}"} "$APP"
 else
   codesign --force --sign - --entitlements Resources/Finder.entitlements "$APPEX"
   codesign --force --sign - "$APP"

@@ -5,4 +5,7 @@
 /Sources/HelperKit/                 @Floriandash
 /Sources/MacSpruceHelper/           @Floriandash
 /scripts/                           @Floriandash
+/Casks/                             @Floriandash
+/Resources/                         @Floriandash
+/Package.swift                      @Floriandash
 /.github/                           @Floriandash
