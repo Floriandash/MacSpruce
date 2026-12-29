@@ -1,9 +1,10 @@
 name: Contrôle des contributions
 
-# « pull_request_target » : la version de main est exécutée, une contribution ne peut donc pas désactiver ce contrôle.
-# IMPORTANT : ne jamais ajouter de « checkout » ni exécuter le code de la contribution ici.
+# « pull_request » : jeton en lecture seule, sans secret. GitHub bloque « pull_request_target » sur les dépôts publics.
+# Limite : une contribution qui modifie ce fichier peut fausser le contrôle. Toute modification de .github/ est à
+# relire à la main, même si le contrôle est vert.
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
