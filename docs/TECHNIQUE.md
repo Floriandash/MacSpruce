@@ -20,8 +20,8 @@ Démon `SMAppService` (`MacSpruceHelper`) activé une seule fois par l'utilisate
 ## Distribution et signature
 
 - `scripts/build-app.sh --zip` : app universelle (arm64 + x86_64), archive `.zip` et empreinte `.sha256`. Signature par le certificat local stable « MacSpruce Local Signing » (`scripts/setup-signing.sh`), pour que les autorisations macOS persistent entre les versions.
-- Pas de compte Apple Developer : l'app n'est ni signée « Developer ID » ni notariée. Les installations par Homebrew (`Casks/macspruce.rb`) et par `scripts/install.sh` retirent l'attribut de quarantaine, donc pas d'alerte Gatekeeper. Un téléchargement manuel déclenche « développeur non identifié » (Ouvrir quand même).
-- Publication : `./scripts/build-app.sh --zip` puis `gh release create vX.Y.Z build/MacSpruce-X.Y.Z.zip build/MacSpruce-X.Y.Z.zip.sha256`, ou lancement manuel de `.github/workflows/release.yml` sur un tag (exige les secrets de signature). Mettre à jour `version` et `sha256` de `Casks/macspruce.rb` à chaque version.
+- Versions publiées : signées « Developer ID » (hardened runtime) et notariées par `./scripts/release-notarized.sh X.Y.Z`, sur le Mac du mainteneur uniquement (aucun secret de signature sur GitHub). Le certificat local reste utilisé pour les compilations de développement.
+- Publication : `gh release create vX.Y.Z` avec le `.dmg`, le `.zip` et leurs `.sha256`. Mettre à jour `version` et `sha256` (celui du zip) de `Casks/macspruce.rb` à chaque version.
 - Outils externes optionnels côté utilisateur : `lipo` (allègement des binaires universels) vient des « Outils de ligne de commande » d'Apple (`xcode-select --install`, sans Xcode) ; l'app l'indique si absent.
 
 ## Autorisations macOS

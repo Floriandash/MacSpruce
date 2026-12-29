@@ -11,11 +11,6 @@ cask "macspruce" do
 
   app "MacSpruce.app"
 
-  # L'app n'est pas notariée (pas de compte développeur Apple) : on retire la quarantaine du téléchargement.
-  postflight_steps do
-    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/MacSpruce.app"]
-  end
-
   # « Quitter » laisse MacSpruce dans la barre des menus : TERM l'arrête vraiment avant une mise à jour.
   uninstall quit:       "io.github.floriandash.MacSpruce",
             signal:     [["TERM", "io.github.floriandash.MacSpruce"]],

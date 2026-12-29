@@ -48,7 +48,5 @@ rm -rf "$NEW"
 ditto "$TMP/out/MacSpruce.app" "$NEW"
 rm -rf /Applications/MacSpruce.app
 mv "$NEW" /Applications/MacSpruce.app
-# L'application n'est pas notariée (pas de compte développeur Apple) : on retire la quarantaine du téléchargement.
-xattr -dr com.apple.quarantine /Applications/MacSpruce.app
 echo "✓ MacSpruce est installé dans /Applications."
 open /Applications/MacSpruce.app

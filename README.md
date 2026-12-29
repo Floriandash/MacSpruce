@@ -23,7 +23,11 @@
   <img src="assets/screenshots/applications.png" width="49%" alt="Applications">
 </p>
 
-## Installer en une commande
+## Installer
+
+**Avec le DMG** : téléchargez `MacSpruce-x.y.z.dmg` depuis la [dernière version](https://github.com/Floriandash/MacSpruce/releases/latest), ouvrez-le et glissez MacSpruce dans Applications.
+
+**Avec Homebrew** :
 
 ```bash
 brew tap Floriandash/macspruce https://github.com/Floriandash/MacSpruce && brew install --cask floriandash/macspruce/macspruce
@@ -35,9 +39,7 @@ Ou, sans Homebrew :
 curl -fsSL https://raw.githubusercontent.com/Floriandash/MacSpruce/main/scripts/install.sh | bash
 ```
 
-Dans les deux cas, **aucune alerte « développeur non identifié »** : MacSpruce s'installe et s'ouvre directement. Il suffit de macOS 14 ou plus : **aucun autre outil à installer** (ni Xcode, ni Homebrew pour le script).
-
-> Si vous téléchargez le `.zip` à la main depuis la page [Releases](https://github.com/Floriandash/MacSpruce/releases), macOS affichera cette alerte : *Réglages Système › Confidentialité et sécurité › Ouvrir quand même*, une seule fois. Les deux commandes ci-dessus évitent cette étape.
+L'application est **signée et notariée par Apple** : au premier lancement, macOS peut seulement demander de confirmer l'ouverture d'un fichier téléchargé. Il suffit de macOS 14 ou plus : **aucun autre outil à installer** (ni Xcode, ni Homebrew pour le DMG et le script).
 
 Mise à jour : `brew upgrade --cask floriandash/macspruce/macspruce` (ou relancez le script). Désinstallation : `brew uninstall --cask --zap floriandash/macspruce/macspruce`.
 
@@ -73,7 +75,7 @@ Mise à jour : `brew upgrade --cask floriandash/macspruce/macspruce` (ou relance
 - **Aucune analyse ne démarre toute seule** : vous lancez chacune d'un clic.
 - **L'assistant d'administration** (facultatif) n'exécute qu'une liste fermée de commandes et refuse tout autre programme que MacSpruce.
 - **Intégrité des téléchargements** : le script vérifie l'empreinte SHA-256 de l'archive avant d'installer ; Homebrew vérifie la même empreinte.
-- **Limites honnêtes** : l'antivirus (ClamAV) détecte après coup, il ne bloque pas avant exécution ; MacSpruce complète les protections d'Apple (Gatekeeper, XProtect), il ne les remplace pas. L'app n'est pas notariée par Apple (pas de compte développeur payant).
+- **Limites honnêtes** : l'antivirus (ClamAV) détecte après coup, il ne bloque pas avant exécution ; MacSpruce complète les protections d'Apple (Gatekeeper, XProtect), il ne les remplace pas. La notarisation d'Apple est un contrôle automatique contre les logiciels malveillants, pas un audit.
 - Signaler une faille : voir [SECURITY.md](SECURITY.md).
 
 ## Premier lancement
