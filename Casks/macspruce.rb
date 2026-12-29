@@ -1,6 +1,6 @@
 cask "macspruce" do
   version "1.0.0"
-  sha256 "fbf6cb5f4c14f2361730be20624713793fef3fefba0346bbe8c110add9e4cbe5"
+  sha256 "3bcf5b99385f1503f5577ea1ef2088a59d7870ac1663bf2b72b2514b24a7ec4e"
 
   url "https://github.com/Floriandash/MacSpruce/releases/download/v#{version}/MacSpruce-#{version}.zip"
   name "MacSpruce"
